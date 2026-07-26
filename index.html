@@ -6,6 +6,8 @@
 <title>ใบสมัครงาน / Application for Employment</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root{
     --ink:#1f2a24;
@@ -15,6 +17,7 @@
     --accent-soft:#e7efe9;
     --danger:#a83c3c;
     --muted:#6b6459;
+    --card:#ffffff;
   }
   *{box-sizing:border-box;}
   body{
@@ -22,16 +25,20 @@
     font-family:'Sarabun',sans-serif;
     background:#e9e4d8;
     color:var(--ink);
+    min-height:100vh;
     padding:32px 16px;
   }
-  .sheet{
+  #adminView{padding:0;margin:-32px -16px;}
+
+  /* ================= PUBLIC APPLICATION FORM ================= */
+  #publicView .sheet{
     max-width:840px;
     margin:0 auto;
     background:var(--paper);
     border:1px solid var(--line);
     box-shadow:0 2px 18px rgba(0,0,0,.08);
   }
-  .header{
+  #publicView .header{
     padding:32px 40px 24px;
     border-bottom:3px solid var(--accent);
     display:flex;
@@ -39,24 +46,24 @@
     align-items:flex-start;
     gap:24px;
   }
-  .header h1{
+  #publicView .header h1{
     margin:0 0 2px;
     font-size:22px;
     letter-spacing:.04em;
     text-transform:uppercase;
     color:var(--accent);
   }
-  .header h2{
+  #publicView .header h2{
     margin:0 0 6px;
     font-size:26px;
     font-weight:700;
   }
-  .header p{
+  #publicView .header p{
     margin:0;
     font-size:13px;
     color:var(--muted);
   }
-  .photo-box{
+  #publicView .photo-box{
     width:96px;
     height:112px;
     border:2px dashed var(--line);
@@ -73,20 +80,20 @@
     background:#fff;
     transition:border-color .15s;
   }
-  .photo-box:hover{border-color:var(--accent);}
-  .photo-note{
+  #publicView .photo-box:hover{border-color:var(--accent);}
+  #publicView .photo-note{
     font-size:11px;
     color:var(--muted);
     margin-top:6px;
     text-align:center;
   }
-  form{padding:8px 40px 40px;}
-  fieldset{
+  #publicView form{padding:8px 40px 40px;}
+  #publicView fieldset{
     border:none;
     padding:0;
     margin:28px 0 0;
   }
-  legend{
+  #publicView legend{
     font-size:15px;
     font-weight:600;
     color:var(--accent);
@@ -95,22 +102,81 @@
     width:100%;
     margin-bottom:14px;
   }
-  .row{
+  #publicView .row{
     display:grid;
     gap:14px;
     margin-bottom:14px;
   }
-  .cols-2{grid-template-columns:1fr 1fr;}
-  .cols-3{grid-template-columns:1fr 1fr 1fr;}
-  .cols-4{grid-template-columns:1fr 1fr 1fr 1fr;}
-  .field label{
+  #publicView .cols-2{grid-template-columns:1fr 1fr;}
+  #publicView .cols-3{grid-template-columns:1fr 1fr 1fr;}
+  #publicView .cols-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+  #publicView .field label{
     display:block;
     font-size:12.5px;
     color:var(--muted);
     margin-bottom:4px;
   }
-  .field .en{font-size:11px;color:#9c9384;font-style:italic;}
-  input[type=text],input[type=number],input[type=date],input[type=email],input[type=tel],select{
+  #publicView .field .en{font-size:11px;color:#9c9384;font-style:italic;}
+  #publicView .radio-group,#publicView .check-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    margin-top:4px;
+  }
+  #publicView .radio-group label,#publicView .check-group label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13.5px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  #publicView .radio-group .en,#publicView .check-group .en{color:#9c9384;font-size:11px;}
+  #publicView .unit{font-size:12px;color:var(--muted);margin-left:4px;}
+  #publicView .with-unit{display:flex;align-items:center;gap:6px;}
+  #publicView .submit-row{
+    margin-top:32px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  #publicView #status{font-size:13.5px;}
+  #publicView #status.ok{color:var(--accent);}
+  #publicView #status.err{color:var(--danger);}
+  #publicView .req{color:var(--danger);}
+  #publicView .config-note{
+    background:#fff6e0;
+    border:1px solid #e8d59b;
+    padding:12px 16px;
+    font-size:13px;
+    color:#7a5b12;
+    margin:20px 40px 0;
+    border-radius:4px;
+    display:none;
+  }
+  .admin-entry{
+    text-align:center;
+    padding:16px;
+    max-width:840px;
+    margin:0 auto;
+  }
+  .admin-entry a{
+    font-size:12px;
+    color:var(--muted);
+    text-decoration:none;
+    border-bottom:1px dotted var(--muted);
+  }
+  .admin-entry a:hover{color:var(--accent);border-color:var(--accent);}
+
+  @media (max-width:640px){
+    #publicView .cols-2,#publicView .cols-3,#publicView .cols-4{grid-template-columns:1fr;}
+    #publicView .header{flex-direction:column;padding:24px 20px 20px;}
+    #publicView form{padding:8px 20px 32px;}
+  }
+
+  /* ================= SHARED FORM CONTROLS ================= */
+  input[type=text],input[type=number],input[type=date],input[type=email],
+  input[type=tel],input[type=password],select{
     width:100%;
     padding:9px 10px;
     border:1px solid var(--line);
@@ -120,34 +186,11 @@
     font-size:14px;
     color:var(--ink);
   }
-  input:focus{outline:2px solid var(--accent);outline-offset:1px;}
-  .radio-group,.check-group{
-    display:flex;
-    flex-wrap:wrap;
-    gap:18px;
-    margin-top:4px;
-  }
-  .radio-group label,.check-group label{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:13.5px;
-    color:var(--ink);
-    cursor:pointer;
-  }
-  .radio-group .en,.check-group .en{color:#9c9384;font-size:11px;}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;}
   input[type=radio],input[type=checkbox]{
     width:16px;height:16px;
     accent-color:var(--accent);
     cursor:pointer;
-  }
-  .unit{font-size:12px;color:var(--muted);margin-left:4px;}
-  .with-unit{display:flex;align-items:center;gap:6px;}
-  .submit-row{
-    margin-top:32px;
-    display:flex;
-    align-items:center;
-    gap:16px;
   }
   button{
     background:var(--accent);
@@ -163,181 +206,399 @@
   }
   button:hover{background:#264c40;}
   button:disabled{background:#9aa79f;cursor:not-allowed;}
-  #status{
+  button.secondary{
+    background:#fff;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    padding:11px 20px;
     font-size:13.5px;
   }
-  #status.ok{color:var(--accent);}
-  #status.err{color:var(--danger);}
-  .req{color:var(--danger);}
-  .config-note{
-    background:#fff6e0;
-    border:1px solid #e8d59b;
-    padding:12px 16px;
-    font-size:13px;
-    color:#7a5b12;
-    margin:20px 40px 0;
-    border-radius:4px;
-    display:none;
+  button.secondary:hover{background:var(--accent-soft);}
+
+  /* ================= ADMIN: LOGIN ================= */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
   }
+  .login-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    box-shadow:0 2px 18px rgba(0,0,0,.08);
+    padding:40px 36px;
+    width:100%;
+    max-width:380px;
+  }
+  .login-card h1{font-size:20px;margin:0 0 4px;color:var(--accent);}
+  .login-card p.sub{margin:0 0 24px;font-size:13px;color:var(--muted);}
+  .login-card .field{margin-bottom:16px;}
+  .login-card .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;}
+  .login-btn{width:100%;margin-top:6px;}
+  #loginError{color:var(--danger);font-size:13px;margin-top:12px;min-height:16px;}
+  .back-to-form{
+    display:block;
+    text-align:center;
+    margin-top:18px;
+    font-size:12.5px;
+    color:var(--muted);
+    text-decoration:none;
+    border-bottom:1px dotted var(--muted);
+  }
+  .back-to-form:hover{color:var(--accent);border-color:var(--accent);}
+
+  /* ================= ADMIN: DASHBOARD ================= */
+  #dashboard{display:none;}
+  header.topbar{
+    background:var(--paper);
+    border-bottom:3px solid var(--accent);
+    padding:16px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header.topbar h1{font-size:18px;margin:0;color:var(--accent);letter-spacing:.02em;}
+  header.topbar .who{font-size:12.5px;color:var(--muted);}
+  .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+
+  main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;}
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;}
+  .card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.2;}
+  .card .label{font-size:12.5px;color:var(--muted);margin-top:2px;}
+
+  .charts{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:16px;
+    margin-bottom:32px;
+  }
+  .chart-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;}
+  .chart-box h3{margin:0 0 12px;font-size:14px;color:var(--accent);}
+  .chart-box canvas{max-height:240px;}
+
+  .table-controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-bottom:14px;
+    justify-content:space-between;
+  }
+  .table-controls .filters{display:flex;flex-wrap:wrap;gap:10px;flex:1;}
+  .filters input,.filters select{width:auto;min-width:150px;}
+
+  .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px;}
+  thead th{
+    background:var(--accent-soft);
+    color:var(--accent);
+    text-align:left;
+    padding:10px 12px;
+    font-weight:600;
+    white-space:nowrap;
+    position:sticky;
+    top:0;
+  }
+  tbody td{padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap;}
+  tbody tr:hover{background:#f5f2e9;}
+  td.photo-cell img{width:36px;height:36px;object-fit:cover;border-radius:4px;border:1px solid var(--line);}
+  .empty-row td{text-align:center;color:var(--muted);padding:28px;}
+
+  #loadingMsg,#errorMsg{
+    padding:14px 18px;
+    border-radius:4px;
+    font-size:13.5px;
+    margin-bottom:16px;
+  }
+  #loadingMsg{background:#fff6e0;color:#7a5b12;border:1px solid #e8d59b;}
+  #errorMsg{background:#fbeaea;color:var(--danger);border:1px solid #edb9b9;display:none;}
+
   @media (max-width:640px){
-    .cols-2,.cols-3,.cols-4{grid-template-columns:1fr;}
-    .header{flex-direction:column;}
-    form{padding:8px 20px 32px;}
-    .header{padding:24px 20px 20px;}
+    header.topbar{padding:14px 18px;}
+    main{padding:20px 14px 40px;}
   }
 </style>
 </head>
 <body>
-<div class="sheet">
-  <div class="header">
-    <div>
-      <h1>Application for Employment</h1>
-      <h2>ใบสมัครงาน</h2>
-      <p>กรอกข้อมูลด้วยตัวท่านเอง (To be completed in own handwriting)</p>
+
+<!-- ================================================================= -->
+<!-- PUBLIC VIEW: Job Application Form                                 -->
+<!-- ================================================================= -->
+<div id="publicView">
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <h1>Application for Employment</h1>
+        <h2>ใบสมัครงาน</h2>
+        <p>กรอกข้อมูลด้วยตัวท่านเอง (To be completed in own handwriting)</p>
+      </div>
+      <div>
+        <label class="photo-box" id="photoBox" for="photoInput">
+          <span id="photoPlaceholder">ติดรูปถ่าย<br>Photo<br><span style="font-size:10px;">(คลิกเพื่ออัพโหลด)</span></span>
+          <img id="photoPreview" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
+        </label>
+        <input type="file" id="photoInput" name="photo" accept="image/*" style="display:none;">
+        <div class="photo-note">JPG/PNG ไม่เกิน 5MB</div>
+      </div>
     </div>
-    <div>
-      <label class="photo-box" id="photoBox" for="photoInput">
-        <span id="photoPlaceholder">ติดรูปถ่าย<br>Photo<br><span style="font-size:10px;">(คลิกเพื่ออัพโหลด)</span></span>
-        <img id="photoPreview" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
-      </label>
-      <input type="file" id="photoInput" name="photo" accept="image/*" style="display:none;">
-      <div class="photo-note">JPG/PNG ไม่เกิน 5MB</div>
+
+    <div class="config-note" id="configNote" style="display:none;">
+      ⚠️ เชื่อมต่อ Firebase ไม่สำเร็จ กรุณาตรวจสอบ firebaseConfig และ Rules
     </div>
-  </div>
 
-  <div class="config-note" id="configNote" style="display:none;">
-    ⚠️ เชื่อมต่อ Firebase ไม่สำเร็จ กรุณาตรวจสอบ firebaseConfig และ Rules
-  </div>
+    <form id="appForm">
 
-  <form id="appForm">
+      <fieldset>
+        <legend>ตำแหน่งและเงินเดือน / Position &amp; Salary</legend>
+        <div class="row cols-2">
+          <div class="field">
+            <label>ชื่อ-นามสกุล <span class="en">Full Name</span> <span class="req">*</span></label>
+            <input type="text" name="fullName" required>
+          </div>
+          <div class="field">
+            <label>ตำแหน่งที่ต้องการ <span class="en">Position Applied For</span></label>
+            <select name="position">
+              <option value="">-- เลือกตำแหน่ง / Select position --</option>
+              <option value="พนักงานรักษาความปลอดภัย">พนักงานรักษาความปลอดภัย</option>
+              <option value="แม่บ้าน">แม่บ้าน</option>
+              <option value="พนักงานขับรถ">พนักงานขับรถ</option>
+              <option value="คนสวน">คนสวน</option>
+            </select>
+          </div>
+        </div>
+        <div class="row cols-2">
+          <div class="field">
+            <label>เงินเดือนที่ต้องการ (บาท/เดือน) <span class="en">Expected Salary (Baht/month)</span></label>
+            <input type="number" name="salary" min="0">
+          </div>
+        </div>
+      </fieldset>
 
-    <fieldset>
-      <legend>ตำแหน่งและเงินเดือน / Position &amp; Salary</legend>
-      <div class="row cols-2">
-        <div class="field">
-          <label>ชื่อ-นามสกุล <span class="en">Full Name</span> <span class="req">*</span></label>
-          <input type="text" name="fullName" required>
+      <fieldset>
+        <legend>ที่อยู่ปัจจุบัน / Present Address</legend>
+        <div class="row cols-4">
+          <div class="field"><label>เลขที่ <span class="en">No.</span></label><input type="text" name="addrNo"></div>
+          <div class="field"><label>หมู่ที่ <span class="en">Moo</span></label><input type="text" name="addrMoo"></div>
+          <div class="field"><label>ถนน <span class="en">Road</span></label><input type="text" name="addrRoad"></div>
+          <div class="field"><label>ตำบล/แขวง <span class="en">District (Sub)</span></label><input type="text" name="addrSubdistrict"></div>
+        </div>
+        <div class="row cols-4">
+          <div class="field"><label>อำเภอ/เขต <span class="en">Amphur</span></label><input type="text" name="addrAmphur"></div>
+          <div class="field"><label>จังหวัด <span class="en">Province</span></label><input type="text" name="addrProvince"></div>
+          <div class="field"><label>รหัสไปรษณีย์ <span class="en">Post Code</span></label><input type="text" name="addrPostcode"></div>
+          <div class="field"><label>โทรศัพท์ <span class="en">Tel.</span></label><input type="tel" name="tel"></div>
+        </div>
+        <div class="row cols-3">
+          <div class="field"><label>มือถือ <span class="en">Mobile</span></label><input type="tel" name="mobile"></div>
+          <div class="field"><label>อีเมล <span class="en">E-mail</span></label><input type="email" name="email"></div>
         </div>
         <div class="field">
-          <label>ตำแหน่งที่ต้องการ <span class="en">Position Applied For</span></label>
-          <select name="position">
-            <option value="">-- เลือกตำแหน่ง / Select position --</option>
-            <option value="พนักงานรักษาความปลอดภัย">พนักงานรักษาความปลอดภัย</option>
-            <option value="แม่บ้าน">แม่บ้าน</option>
-            <option value="พนักงานขับรถ">พนักงานขับรถ</option>
-            <option value="คนสวน">คนสวน</option>
+          <label>ลักษณะที่พักอาศัย <span class="en">Living Status</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="living" value="อาศัยกับครอบครัว"> อาศัยกับครอบครัว <span class="en">Living with parent</span></label>
+            <label><input type="radio" name="living" value="บ้านตัวเอง"> บ้านตัวเอง <span class="en">Own home</span></label>
+            <label><input type="radio" name="living" value="บ้านเช่า"> บ้านเช่า <span class="en">Hired house</span></label>
+            <label><input type="radio" name="living" value="หอพัก"> หอพัก <span class="en">Hired flat / Hostel</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>ประวัติส่วนตัว / Personal Information</legend>
+        <div class="row cols-4">
+          <div class="field">
+            <label>วัน เดือน ปี เกิด <span class="en">Date of Birth</span></label>
+            <div style="display:flex;gap:6px;">
+              <select id="dobDay" style="flex:0.8;"><option value="">วัน</option></select>
+              <select id="dobMonth" style="flex:1.5;"><option value="">เดือน</option></select>
+              <select id="dobYear" style="flex:1;"><option value="">ปี (พ.ศ.)</option></select>
+            </div>
+            <input type="hidden" name="dob" id="dobInput">
+          </div>
+          <div class="field"><label>อายุ (ปี) <span class="en">Age (Yrs)</span></label><input type="number" name="age" id="ageInput" min="0" readonly style="background:#f2efe6;color:var(--muted);"></div>
+          <div class="field"><label>เชื้อชาติ <span class="en">Race</span></label><input type="text" name="race"></div>
+          <div class="field"><label>สัญชาติ <span class="en">Nationality</span></label><input type="text" name="nationality"></div>
+        </div>
+        <div class="row cols-3">
+          <div class="field"><label>ศาสนา <span class="en">Religion</span></label><input type="text" name="religion"></div>
+          <div class="field"><label>เลขบัตรประชาชน <span class="en">Identity Card No.</span></label><input type="text" name="idCard"></div>
+          <div class="field"><label>วันหมดอายุบัตร <span class="en">Expiration Date</span></label><input type="date" name="idExpiry"></div>
+        </div>
+        <div class="row cols-4">
+          <div class="field"><label>ส่วนสูง (ซม.) <span class="en">Height (cm)</span></label><input type="number" name="height"></div>
+          <div class="field"><label>น้ำหนัก (กก.) <span class="en">Weight (kg)</span></label><input type="number" name="weight"></div>
+        </div>
+
+        <div class="field" style="margin-top:8px;">
+          <label>ภาวะทางทหาร <span class="en">Military Status</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="military" value="ได้รับการยกเว้น"> ได้รับการยกเว้น <span class="en">Exempted</span></label>
+            <label><input type="radio" name="military" value="ปลดเป็นทหารกองหนุน"> ปลดเป็นทหารกองหนุน <span class="en">Served</span></label>
+            <label><input type="radio" name="military" value="ยังไม่ได้รับการเกณฑ์"> ยังไม่ได้รับการเกณฑ์ <span class="en">Not yet served</span></label>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label>สถานภาพ <span class="en">Marital Status</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="marital" value="โสด"> โสด <span class="en">Single</span></label>
+            <label><input type="radio" name="marital" value="แต่งงาน"> แต่งงาน <span class="en">Married</span></label>
+            <label><input type="radio" name="marital" value="หม้าย"> หม้าย <span class="en">Widowed</span></label>
+            <label><input type="radio" name="marital" value="แยกกันอยู่"> แยกกันอยู่ <span class="en">Separated</span></label>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label>เพศ <span class="en">Sex</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="sex" value="ชาย"> ชาย <span class="en">Male</span></label>
+            <label><input type="radio" name="sex" value="หญิง"> หญิง <span class="en">Female</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="submit-row">
+        <button type="submit" id="submitBtn">บันทึกข้อมูล / Submit</button>
+        <span id="status"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-entry">
+    <a href="#admin" id="adminLink">สำหรับเจ้าหน้าที่ / Staff Admin</a>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ADMIN VIEW: Login + Dashboard                                     -->
+<!-- ================================================================= -->
+<div id="adminView" style="display:none;">
+
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>Admin Dashboard</h1>
+      <p class="sub">เข้าสู่ระบบเพื่อดูข้อมูลผู้สมัครงาน</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>อีเมล / Email</label>
+          <input type="email" id="loginEmail" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label>รหัสผ่าน / Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">เข้าสู่ระบบ / Sign in</button>
+        <div id="loginError"></div>
+      </form>
+      <a href="#" class="back-to-form" id="backToFormFromLogin">← กลับไปหน้าใบสมัครงาน</a>
+    </div>
+  </div>
+
+  <div id="dashboard">
+    <header class="topbar">
+      <h1>ระบบผู้ดูแล — สรุปข้อมูลผู้สมัครงาน</h1>
+      <div class="top-actions">
+        <span class="who" id="whoAmI"></span>
+        <button class="secondary" id="backToFormBtn">← หน้าใบสมัครงาน</button>
+        <button class="secondary" id="exportBtn">📊 ส่งออก Excel</button>
+        <button class="secondary" id="logoutBtn">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="loadingMsg">กำลังโหลดข้อมูล...</div>
+      <div id="errorMsg"></div>
+
+      <div class="cards" id="summaryCards"></div>
+
+      <div class="charts">
+        <div class="chart-box">
+          <h3>ตำแหน่งที่สมัครมากที่สุด / Top Positions</h3>
+          <canvas id="chartPosition"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>เพศ / Sex</h3>
+          <canvas id="chartSex"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>สถานภาพ / Marital Status</h3>
+          <canvas id="chartMarital"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>ภาวะทางทหาร / Military Status</h3>
+          <canvas id="chartMilitary"></canvas>
+        </div>
+      </div>
+
+      <div class="table-controls">
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="ค้นหาชื่อ หรือ ตำแหน่ง...">
+          <select id="sexFilter">
+            <option value="">ทุกเพศ / All sex</option>
+            <option value="ชาย">ชาย / Male</option>
+            <option value="หญิง">หญิง / Female</option>
+          </select>
+          <select id="maritalFilter">
+            <option value="">ทุกสถานภาพ</option>
+            <option value="โสด">โสด / Single</option>
+            <option value="แต่งงาน">แต่งงาน / Married</option>
+            <option value="หม้าย">หม้าย / Widowed</option>
+            <option value="แยกกันอยู่">แยกกันอยู่ / Separated</option>
           </select>
         </div>
       </div>
-      <div class="row cols-2">
-        <div class="field">
-          <label>เงินเดือนที่ต้องการ (บาท/เดือน) <span class="en">Expected Salary (Baht/month)</span></label>
-          <input type="number" name="salary" min="0">
-        </div>
-      </div>
-    </fieldset>
 
-    <fieldset>
-      <legend>ที่อยู่ปัจจุบัน / Present Address</legend>
-      <div class="row cols-4">
-        <div class="field"><label>เลขที่ <span class="en">No.</span></label><input type="text" name="addrNo"></div>
-        <div class="field"><label>หมู่ที่ <span class="en">Moo</span></label><input type="text" name="addrMoo"></div>
-        <div class="field"><label>ถนน <span class="en">Road</span></label><input type="text" name="addrRoad"></div>
-        <div class="field"><label>ตำบล/แขวง <span class="en">District (Sub)</span></label><input type="text" name="addrSubdistrict"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รูป</th>
+              <th>วันที่สมัคร</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>ตำแหน่ง</th>
+              <th>เงินเดือน</th>
+              <th>เพศ</th>
+              <th>อายุ</th>
+              <th>สถานภาพ</th>
+              <th>มือถือ</th>
+              <th>อีเมล</th>
+              <th>จังหวัด</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr class="empty-row"><td colspan="11">ยังไม่มีข้อมูล</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="row cols-4">
-        <div class="field"><label>อำเภอ/เขต <span class="en">Amphur</span></label><input type="text" name="addrAmphur"></div>
-        <div class="field"><label>จังหวัด <span class="en">Province</span></label><input type="text" name="addrProvince"></div>
-        <div class="field"><label>รหัสไปรษณีย์ <span class="en">Post Code</span></label><input type="text" name="addrPostcode"></div>
-        <div class="field"><label>โทรศัพท์ <span class="en">Tel.</span></label><input type="tel" name="tel"></div>
-      </div>
-      <div class="row cols-3">
-        <div class="field"><label>มือถือ <span class="en">Mobile</span></label><input type="tel" name="mobile"></div>
-        <div class="field"><label>อีเมล <span class="en">E-mail</span></label><input type="email" name="email"></div>
-      </div>
-      <div class="field">
-        <label>ลักษณะที่พักอาศัย <span class="en">Living Status</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="living" value="อาศัยกับครอบครัว"> อาศัยกับครอบครัว <span class="en">Living with parent</span></label>
-          <label><input type="radio" name="living" value="บ้านตัวเอง"> บ้านตัวเอง <span class="en">Own home</span></label>
-          <label><input type="radio" name="living" value="บ้านเช่า"> บ้านเช่า <span class="en">Hired house</span></label>
-          <label><input type="radio" name="living" value="หอพัก"> หอพัก <span class="en">Hired flat / Hostel</span></label>
-        </div>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>ประวัติส่วนตัว / Personal Information</legend>
-      <div class="row cols-4">
-        <div class="field">
-          <label>วัน เดือน ปี เกิด <span class="en">Date of Birth</span></label>
-          <div style="display:flex;gap:6px;">
-            <select id="dobDay" style="flex:0.8;"><option value="">วัน</option></select>
-            <select id="dobMonth" style="flex:1.5;"><option value="">เดือน</option></select>
-            <select id="dobYear" style="flex:1;"><option value="">ปี (พ.ศ.)</option></select>
-          </div>
-          <input type="hidden" name="dob" id="dobInput">
-        </div>
-        <div class="field"><label>อายุ (ปี) <span class="en">Age (Yrs)</span></label><input type="number" name="age" id="ageInput" min="0" readonly style="background:#f2efe6;color:var(--muted);"></div>
-        <div class="field"><label>เชื้อชาติ <span class="en">Race</span></label><input type="text" name="race"></div>
-        <div class="field"><label>สัญชาติ <span class="en">Nationality</span></label><input type="text" name="nationality"></div>
-      </div>
-      <div class="row cols-3">
-        <div class="field"><label>ศาสนา <span class="en">Religion</span></label><input type="text" name="religion"></div>
-        <div class="field"><label>เลขบัตรประชาชน <span class="en">Identity Card No.</span></label><input type="text" name="idCard"></div>
-        <div class="field"><label>วันหมดอายุบัตร <span class="en">Expiration Date</span></label><input type="date" name="idExpiry"></div>
-      </div>
-      <div class="row cols-4">
-        <div class="field"><label>ส่วนสูง (ซม.) <span class="en">Height (cm)</span></label><input type="number" name="height"></div>
-        <div class="field"><label>น้ำหนัก (กก.) <span class="en">Weight (kg)</span></label><input type="number" name="weight"></div>
-      </div>
-
-      <div class="field" style="margin-top:8px;">
-        <label>ภาวะทางทหาร <span class="en">Military Status</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="military" value="ได้รับการยกเว้น"> ได้รับการยกเว้น <span class="en">Exempted</span></label>
-          <label><input type="radio" name="military" value="ปลดเป็นทหารกองหนุน"> ปลดเป็นทหารกองหนุน <span class="en">Served</span></label>
-          <label><input type="radio" name="military" value="ยังไม่ได้รับการเกณฑ์"> ยังไม่ได้รับการเกณฑ์ <span class="en">Not yet served</span></label>
-        </div>
-      </div>
-
-      <div class="field" style="margin-top:14px;">
-        <label>สถานภาพ <span class="en">Marital Status</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="marital" value="โสด"> โสด <span class="en">Single</span></label>
-          <label><input type="radio" name="marital" value="แต่งงาน"> แต่งงาน <span class="en">Married</span></label>
-          <label><input type="radio" name="marital" value="หม้าย"> หม้าย <span class="en">Widowed</span></label>
-          <label><input type="radio" name="marital" value="แยกกันอยู่"> แยกกันอยู่ <span class="en">Separated</span></label>
-        </div>
-      </div>
-
-      <div class="field" style="margin-top:14px;">
-        <label>เพศ <span class="en">Sex</span></label>
-        <div class="radio-group">
-          <label><input type="radio" name="sex" value="ชาย"> ชาย <span class="en">Male</span></label>
-          <label><input type="radio" name="sex" value="หญิง"> หญิง <span class="en">Female</span></label>
-        </div>
-      </div>
-    </fieldset>
-
-    <div class="submit-row">
-      <button type="submit" id="submitBtn">บันทึกข้อมูล / Submit</button>
-      <span id="status"></span>
-    </div>
-  </form>
+    </main>
+  </div>
 </div>
 
 <script type="module">
-  // === Firebase SDK (modular, v10) ===
+  // ============================================================
+  // Firebase SDK (modular, v10) — โหลดครั้งเดียว ใช้ร่วมกันทั้งสองส่วน
+  // ============================================================
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, serverTimestamp
+    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import {
     getStorage, ref, uploadBytes, getDownloadURL
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-  // === ตั้งค่า Firebase ของโปรเจกต์คุณ ===
   const firebaseConfig = {
     apiKey: "AIzaSyBzanpct4mm6j3ZuoFBjQ9Omk17tllWZoQ",
     authDomain: "mywebapp26072569.firebaseapp.com",
@@ -347,9 +608,10 @@
     appId: "1:807921893975:web:55fd2137b4501cc3699912"
   };
 
-  let app, db, storage;
+  let app, auth, db, storage;
   try {
     app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
     db = getFirestore(app);
     storage = getStorage(app);
   } catch (err) {
@@ -357,11 +619,40 @@
     console.error("Firebase init error:", err);
   }
 
-  const COLLECTION_NAME = "applications"; // ชื่อ collection ใน Firestore
+  const COLLECTION_NAME = "applications";
 
+  // ============================================================
+  // VIEW ROUTING — สลับระหว่างฟอร์มสมัครงาน (public) และ admin
+  // ============================================================
+  const publicView = document.getElementById('publicView');
+  const adminView = document.getElementById('adminView');
+  const adminLink = document.getElementById('adminLink');
+  const backToFormFromLogin = document.getElementById('backToFormFromLogin');
+  const backToFormBtn = document.getElementById('backToFormBtn');
+
+  function showAdmin() {
+    publicView.style.display = 'none';
+    adminView.style.display = 'block';
+    location.hash = 'admin';
+  }
+  function showPublic() {
+    adminView.style.display = 'none';
+    publicView.style.display = 'block';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  adminLink.addEventListener('click', (e) => { e.preventDefault(); showAdmin(); });
+  backToFormFromLogin.addEventListener('click', (e) => { e.preventDefault(); showPublic(); });
+  backToFormBtn.addEventListener('click', showPublic);
+
+  if (location.hash === '#admin') showAdmin();
+
+  // ============================================================
+  // PUBLIC FORM: กรอกและส่งใบสมัคร
+  // ============================================================
   const form = document.getElementById('appForm');
   const statusEl = document.getElementById('status');
-  const btn = document.getElementById('submitBtn');
+  const submitBtn = document.getElementById('submitBtn');
   const photoInput = document.getElementById('photoInput');
   const photoPreview = document.getElementById('photoPreview');
   const photoPlaceholder = document.getElementById('photoPlaceholder');
@@ -375,48 +666,35 @@
     'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
     'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
   ];
-
-  // เติมตัวเลือกวัน (1-31)
   for (let d = 1; d <= 31; d++) {
     const opt = document.createElement('option');
-    opt.value = d;
-    opt.textContent = d;
+    opt.value = d; opt.textContent = d;
     dobDay.appendChild(opt);
   }
-  // เติมตัวเลือกเดือน (ภาษาไทย)
   THAI_MONTHS.forEach((name, i) => {
     const opt = document.createElement('option');
-    opt.value = i + 1;
-    opt.textContent = name;
+    opt.value = i + 1; opt.textContent = name;
     dobMonth.appendChild(opt);
   });
-  // เติมตัวเลือกปี พ.ศ. (ช่วงอายุประมาณ 15-80 ปี)
   const currentBEYear = new Date().getFullYear() + 543;
   for (let y = currentBEYear - 15; y >= currentBEYear - 80; y--) {
     const opt = document.createElement('option');
-    opt.value = y;
-    opt.textContent = y;
+    opt.value = y; opt.textContent = y;
     dobYear.appendChild(opt);
   }
 
-  // คำนวณอายุอัตโนมัติเมื่อเลือกวัน/เดือน/ปีครบ
   function updateDobAndAge() {
     const d = parseInt(dobDay.value, 10);
     const m = parseInt(dobMonth.value, 10);
     const beY = parseInt(dobYear.value, 10);
-
     if (!d || !m || !beY) {
       dobInput.value = '';
       ageInput.value = '';
       return;
     }
-
     const gregorianYear = beY - 543;
     const dob = new Date(gregorianYear, m - 1, d);
-
-    // เก็บวันเกิดในรูปแบบ ISO (ค.ศ.) สำหรับบันทึกลงฐานข้อมูล
     dobInput.value = `${gregorianYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
     const today = new Date();
     let age = today.getFullYear() - dob.getFullYear();
     const hasHadBirthdayThisYear =
@@ -425,15 +703,12 @@
     if (!hasHadBirthdayThisYear) age -= 1;
     ageInput.value = age >= 0 ? age : '';
   }
-
   [dobDay, dobMonth, dobYear].forEach(el => el.addEventListener('change', updateDobAndAge));
 
   let photoFile = null;
-
   photoInput.addEventListener('change', () => {
     const file = photoInput.files[0];
     if (!file) return;
-
     if (file.size > 5 * 1024 * 1024) {
       statusEl.textContent = 'ไฟล์รูปใหญ่เกินไป (สูงสุด 5MB) / Photo too large (max 5MB)';
       statusEl.className = 'err';
@@ -446,9 +721,7 @@
       photoInput.value = '';
       return;
     }
-
     photoFile = file;
-
     const reader = new FileReader();
     reader.onload = () => {
       photoPreview.src = reader.result;
@@ -470,13 +743,12 @@
     }
 
     const data = Object.fromEntries(new FormData(form).entries());
-    delete data.photo; // raw File object handled separately below
+    delete data.photo;
 
-    btn.disabled = true;
+    submitBtn.disabled = true;
     statusEl.textContent = 'กำลังบันทึก...';
 
     try {
-      // 1) อัพโหลดรูปไป Firebase Storage (ถ้ามี)
       if (photoFile) {
         statusEl.textContent = 'กำลังอัพโหลดรูปภาพ...';
         const safeName = `${Date.now()}_${photoFile.name}`.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -485,7 +757,6 @@
         data.photoUrl = await getDownloadURL(photoRef);
       }
 
-      // 2) บันทึกข้อมูลฟอร์มลง Firestore
       statusEl.textContent = 'กำลังบันทึกข้อมูล...';
       await addDoc(collection(db, COLLECTION_NAME), {
         ...data,
@@ -503,8 +774,270 @@
       statusEl.textContent = 'เกิดข้อผิดพลาด กรุณาลองใหม่ / Something went wrong: ' + err.message;
       statusEl.className = 'err';
     } finally {
-      btn.disabled = false;
+      submitBtn.disabled = false;
     }
+  });
+
+  // ============================================================
+  // ADMIN: Login, Dashboard, Charts, Export
+  // ============================================================
+  const loginScreen = document.getElementById('loginScreen');
+  const dashboard = document.getElementById('dashboard');
+  const loginForm = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginError = document.getElementById('loginError');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const whoAmI = document.getElementById('whoAmI');
+  const loadingMsg = document.getElementById('loadingMsg');
+  const errorMsg = document.getElementById('errorMsg');
+  const tableBody = document.getElementById('tableBody');
+  const summaryCards = document.getElementById('summaryCards');
+  const searchInput = document.getElementById('searchInput');
+  const sexFilter = document.getElementById('sexFilter');
+  const maritalFilter = document.getElementById('maritalFilter');
+
+  let allApplications = [];
+  let filteredApplications = [];
+  let charts = {};
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginError.textContent = '';
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        document.getElementById('loginEmail').value.trim(),
+        document.getElementById('loginPassword').value
+      );
+    } catch (err) {
+      loginError.textContent = 'เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+      console.error(err);
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'เข้าสู่ระบบ / Sign in';
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => signOut(auth));
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginScreen.style.display = 'none';
+      dashboard.style.display = 'block';
+      whoAmI.textContent = user.email;
+      loadApplications();
+    } else {
+      loginScreen.style.display = 'flex';
+      dashboard.style.display = 'none';
+    }
+  });
+
+  async function loadApplications() {
+    loadingMsg.style.display = 'block';
+    errorMsg.style.display = 'none';
+
+    if (typeof Chart === 'undefined') {
+      errorMsg.textContent = 'โหลดไลบรารีกราฟ (Chart.js) ไม่สำเร็จ — เช็คว่าอินเทอร์เน็ต/ตัวบล็อกโฆษณาไม่ได้บล็อก cdn.jsdelivr.net แล้วรีเฟรชหน้าใหม่';
+      errorMsg.style.display = 'block';
+      loadingMsg.style.display = 'none';
+      return;
+    }
+
+    try {
+      const q = query(collection(db, COLLECTION_NAME), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allApplications = snap.docs.map(d => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          createdAtDate: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : null
+        };
+      });
+      applyFilters();
+    } catch (err) {
+      console.error(err);
+      errorMsg.textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+      errorMsg.style.display = 'block';
+    } finally {
+      loadingMsg.style.display = 'none';
+    }
+  }
+
+  [searchInput, sexFilter, maritalFilter].forEach(el =>
+    el.addEventListener('input', applyFilters)
+  );
+
+  function applyFilters() {
+    const term = searchInput.value.trim().toLowerCase();
+    const sex = sexFilter.value;
+    const marital = maritalFilter.value;
+
+    filteredApplications = allApplications.filter(a => {
+      const matchesTerm = !term ||
+        (a.fullName || '').toLowerCase().includes(term) ||
+        (a.position || '').toLowerCase().includes(term);
+      const matchesSex = !sex || a.sex === sex;
+      const matchesMarital = !marital || a.marital === marital;
+      return matchesTerm && matchesSex && matchesMarital;
+    });
+
+    renderTable();
+    renderSummary();
+    renderCharts();
+  }
+
+  function renderTable() {
+    if (filteredApplications.length === 0) {
+      tableBody.innerHTML = '<tr class="empty-row"><td colspan="11">ไม่พบข้อมูล</td></tr>';
+      return;
+    }
+    tableBody.innerHTML = filteredApplications.map(a => `
+      <tr>
+        <td class="photo-cell">${a.photoUrl ? `<a href="${escapeAttr(a.photoUrl)}" target="_blank"><img src="${escapeAttr(a.photoUrl)}" alt=""></a>` : '—'}</td>
+        <td>${a.createdAtDate ? a.createdAtDate.toLocaleDateString('th-TH') : '—'}</td>
+        <td>${escapeHtml(a.fullName || '—')}</td>
+        <td>${escapeHtml(a.position || '—')}</td>
+        <td>${a.salary ? Number(a.salary).toLocaleString() : '—'}</td>
+        <td>${escapeHtml(a.sex || '—')}</td>
+        <td>${escapeHtml(a.age || '—')}</td>
+        <td>${escapeHtml(a.marital || '—')}</td>
+        <td>${escapeHtml(a.mobile || '—')}</td>
+        <td>${escapeHtml(a.email || '—')}</td>
+        <td>${escapeHtml(a.addrProvince || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+  function escapeAttr(str) { return escapeHtml(str); }
+
+  function renderSummary() {
+    const total = filteredApplications.length;
+    const ages = filteredApplications.map(a => Number(a.age)).filter(n => !isNaN(n) && n > 0);
+    const avgAge = ages.length ? (ages.reduce((s, n) => s + n, 0) / ages.length).toFixed(1) : '—';
+    const male = filteredApplications.filter(a => a.sex === 'ชาย').length;
+    const female = filteredApplications.filter(a => a.sex === 'หญิง').length;
+    const topPosition = mostCommon(filteredApplications.map(a => a.position).filter(Boolean));
+
+    summaryCards.innerHTML = `
+      <div class="card"><div class="num">${total}</div><div class="label">ผู้สมัครทั้งหมด / Total</div></div>
+      <div class="card"><div class="num">${avgAge}</div><div class="label">อายุเฉลี่ย (ปี) / Avg. Age</div></div>
+      <div class="card"><div class="num">${male} / ${female}</div><div class="label">ชาย / หญิง</div></div>
+      <div class="card"><div class="num" style="font-size:16px;">${topPosition || '—'}</div><div class="label">ตำแหน่งยอดนิยม / Top Position</div></div>
+    `;
+  }
+
+  function mostCommon(arr) {
+    if (!arr.length) return null;
+    const counts = {};
+    arr.forEach(v => counts[v] = (counts[v] || 0) + 1);
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  }
+
+  function countBy(arr, key) {
+    const counts = {};
+    arr.forEach(a => {
+      const v = a[key] || 'ไม่ระบุ';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    return counts;
+  }
+
+  const PALETTE = ['#2f5d4f', '#c98a4b', '#7a9e7e', '#a83c3c', '#8b7355', '#5b7c99'];
+
+  function renderCharts() {
+    renderBarChart('chartPosition', countBy(filteredApplications, 'position'), true);
+    renderPieChart('chartSex', countBy(filteredApplications, 'sex'));
+    renderPieChart('chartMarital', countBy(filteredApplications, 'marital'));
+    renderPieChart('chartMilitary', countBy(filteredApplications, 'military'));
+  }
+
+  function renderBarChart(canvasId, dataObj, topN) {
+    let entries = Object.entries(dataObj).sort((a, b) => b[1] - a[1]);
+    if (topN) entries = entries.slice(0, 8);
+    const labels = entries.map(e => e[0]);
+    const values = entries.map(e => e[1]);
+    if (charts[canvasId]) charts[canvasId].destroy();
+    charts[canvasId] = new Chart(document.getElementById(canvasId), {
+      type: 'bar',
+      data: { labels, datasets: [{ data: values, backgroundColor: PALETTE[0] }] },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+
+  function renderPieChart(canvasId, dataObj) {
+    const labels = Object.keys(dataObj);
+    const values = Object.values(dataObj);
+    if (charts[canvasId]) charts[canvasId].destroy();
+    charts[canvasId] = new Chart(document.getElementById(canvasId), {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data: values, backgroundColor: PALETTE }] },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+  }
+
+  exportBtn.addEventListener('click', () => {
+    if (typeof XLSX === 'undefined') {
+      alert('โหลดไลบรารี Excel (SheetJS) ไม่สำเร็จ กรุณารีเฟรชหน้าใหม่');
+      return;
+    }
+    if (!filteredApplications.length) {
+      alert('ไม่มีข้อมูลให้ส่งออก');
+      return;
+    }
+    const rows = filteredApplications.map(a => ({
+      'วันที่สมัคร': a.createdAtDate ? a.createdAtDate.toLocaleString('th-TH') : '',
+      'ชื่อ-นามสกุล': a.fullName || '',
+      'ตำแหน่งที่สมัคร': a.position || '',
+      'เงินเดือนที่ต้องการ': a.salary || '',
+      'เลขที่': a.addrNo || '',
+      'หมู่ที่': a.addrMoo || '',
+      'ถนน': a.addrRoad || '',
+      'ตำบล/แขวง': a.addrSubdistrict || '',
+      'อำเภอ/เขต': a.addrAmphur || '',
+      'จังหวัด': a.addrProvince || '',
+      'รหัสไปรษณีย์': a.addrPostcode || '',
+      'โทรศัพท์': a.tel || '',
+      'มือถือ': a.mobile || '',
+      'อีเมล': a.email || '',
+      'ลักษณะที่พักอาศัย': a.living || '',
+      'วันเกิด': a.dob || '',
+      'อายุ': a.age || '',
+      'เชื้อชาติ': a.race || '',
+      'สัญชาติ': a.nationality || '',
+      'ศาสนา': a.religion || '',
+      'เลขบัตรประชาชน': a.idCard || '',
+      'วันหมดอายุบัตร': a.idExpiry || '',
+      'ส่วนสูง (ซม.)': a.height || '',
+      'น้ำหนัก (กก.)': a.weight || '',
+      'ภาวะทางทหาร': a.military || '',
+      'สถานภาพ': a.marital || '',
+      'เพศ': a.sex || '',
+      'ลิงก์รูปถ่าย': a.photoUrl || ''
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = Object.keys(rows[0]).map(() => ({ wch: 18 }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ผู้สมัครงาน');
+
+    const dateStr = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `ใบสมัครงาน_${dateStr}.xlsx`);
   });
 </script>
 </body>
